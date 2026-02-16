@@ -122,7 +122,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let tool_calls = &tool_calls[0];
         let name = tool_calls["function"].as_str().unwrap();
         let arguments: Value =
-            serde_json::from_str(tool_calls["function"]["arguments"].as_str().unwrap().unwrap())?;
+            serde_json::from_str(tool_calls["function"]["arguments"].as_str().unwrap())?;
         
         if name == "read" {
             let file_path = arguments["file_path"].as_str().unwrap();
