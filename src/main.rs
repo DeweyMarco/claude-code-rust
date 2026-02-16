@@ -55,6 +55,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     "content": args.prompt,
                 }
             ],
+            "model": "anthropic/claude-haiku-4.5",
             "tools": [
                 {
                     "type": "function",
