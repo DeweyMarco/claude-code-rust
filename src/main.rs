@@ -118,33 +118,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let message = &response["choices"][0]["message"];
 
-    while message["function_call"].is_object() {
-        if let Some(tool_calls) = message["function_call"].as_object() {
-            for (name, args) in tool_calls {
-                match name.as_str() {
-                    "read" => {
-                        let file_path = args["file_path"].as_str().unwrap();
-                        let content = read(file_path).unwrap();
-                        println!("{}", content);
-                    }
-                    "write" => {
-                        let file_path = args["file_path"].as_str().unwrap();
-                        let content = args["content"].as_str().unwrap();
-                        write(file_path, content).unwrap();
-                    }
-                    "bash" => {
-                        let command = args["command"].as_str().unwrap();
-                        let output = bash(command).unwrap();
-                        println!("{}", output);
-                    }
-                    _ => {}
-                }
-            }
+    if let Some(tool_calls) = message["tool_calls"].as_array() {
+        let tool_calls = &tool_calls[0];
+        let name = tool_calls["function"].as_str().unwrap();
+        let arguments: Value =
+            serde_json::from_str(tool_calls["function"]["arguments"].as_str().unwrap().unwrap())?;
+        
+        if name = "read" {
+            let file_path = arguments["file_path"].as_str().unwrap();
+            let content = read(file_path)?;
+            println!("{}", content);
+        } else if name == "write" {
+            let file_path = arguments["file_path"].as_str().unwrap();
+            let content = arguments["content"].as_str().unwrap();
+            write(file_path, content)?;
+            println!("File written successfully");
+        } else if name == "bash" {
+            let command = arguments["command"].as_str().unwrap();
+            let output = bash(command)?;
+            println!("{}", output);
         }
-    }
-
-    // TODO: Uncomment the lines below to pass the first stage
-    if let Some(content) = response["choices"][0]["message"]["content"].as_str() {
+    } else if let Some(content) = message["content"].as_str() {
         println!("{}", content);
     }
 
