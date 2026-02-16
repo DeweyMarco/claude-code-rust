@@ -118,7 +118,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let message = &response["choices"][0]["message"];
 
-    while True {
+    while message["function_call"].is_object() {
         if let Some(tool_calls) = message["function_call"].as_object() {
             for (name, args) in tool_calls {
                 match name.as_str() {
