@@ -45,16 +45,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let client = Client::with_config(config);
 
-    #[allow(unused_variables)]
-    let response: Value = client
-        .chat()
-        .create_byot(json!({
-            "messages": [
-                {
-                    "role": "user",
-                    "content": args.prompt,
-                }
-            ],
+    let mut messages: Vec<Value> = Vec::new();
+
+    messages.push(json!({
+        "role": "user",
+        "content": args.prompt,
+    }));
+
+    loop {
+        #[allow(unused_variables)]
+        let response: Value = client
+            .chat()
+            .create_byot(json!({
+            "messages": messages,
             "model": "anthropic/claude-haiku-4.5",
             "tools": [
                 {
@@ -118,28 +121,41 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let message = &response["choices"][0]["message"];
 
-    if let Some(tool_calls) = message["tool_calls"].as_array() {
-        let tool_calls = &tool_calls[0];
-        let name = tool_calls["function"]["name"].as_str().unwrap();
+    if let Some(tool_calls_arr) = message["tool_calls"].as_array() {
+        messages.push(message.clone());
+
+        let tool_call = &tool_calls_arr[0];
+        let id = tool_call["id"].as_str().unwrap();
+        let name = tool_call["function"]["name"].as_str().unwrap();
         let arguments: Value =
-            serde_json::from_str(tool_calls["function"]["arguments"].as_str().unwrap())?;
-        
-        if name == "read" {
+            serde_json::from_str(tool_call["function"]["arguments"].as_str().unwrap())?;
+
+        let result = if name == "read" {
             let file_path = arguments["file_path"].as_str().unwrap();
-            let content = read(file_path)?;
-            println!("{}", content);
+            read(file_path)?
         } else if name == "write" {
             let file_path = arguments["file_path"].as_str().unwrap();
             let content = arguments["content"].as_str().unwrap();
             write(file_path, content)?;
-            println!("File written successfully");
+            "File written successfully".to_string()
         } else if name == "bash" {
             let command = arguments["command"].as_str().unwrap();
-            let output = bash(command)?;
-            println!("{}", output);
-        }
+            bash(command)?
+        } else {
+            "Unknown tool".to_string()
+        };
+
+        println!("[{}]: {}", name, result);
+
+        messages.push(json!({
+            "role": "tool",
+            "tool_call_id": id,
+            "content": result,
+        }));
     } else if let Some(content) = message["content"].as_str() {
         println!("{}", content);
+        break;
+    }
     }
 
     Ok(())
