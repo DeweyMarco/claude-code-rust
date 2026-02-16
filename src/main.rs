@@ -113,7 +113,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
             ],
-            "model": "anthropic/claude-haiku-4.5",
         }))
         .await?;
 
@@ -121,7 +120,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     if let Some(tool_calls) = message["tool_calls"].as_array() {
         let tool_calls = &tool_calls[0];
-        let name = tool_calls["function"].as_str().unwrap();
+        let name = tool_calls["function"]["name"].as_str().unwrap();
         let arguments: Value =
             serde_json::from_str(tool_calls["function"]["arguments"].as_str().unwrap())?;
         
