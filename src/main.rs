@@ -35,7 +35,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "messages": [
                 {
                     "role": "user",
-                    "content": args.prompt
+                    "content": args.prompt,
+                    "tools": [
+                        "type": "function",
+                        "function": {
+                            "name": "read",
+                            "description": "Reads a file from the filesystem",
+                            "parameters": {
+                                "type": "object",
+                                "properties": {
+                                    "file_path": {
+                                        "type": "string",
+                                        "description": "The path to the file to read"
+                                    }
+                                },
+                                "required": ["file_path"]
+                            }
+                        }
+                    ]
                 }
             ],
             "model": "anthropic/claude-haiku-4.5",
