@@ -1,35 +1,67 @@
-[![progress-banner](https://backend.codecrafters.io/progress/claude-code/8a257a01-2bb3-4158-94f3-488705edea68)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# Claude Code Clone (Rust)
 
-This is a starting point for Rust solutions to the
-["Build Your own Claude Code" Challenge](https://codecrafters.io/challenges/claude-code).
+A minimal AI coding assistant built in Rust that uses LLMs to understand code and perform actions through tool calls.
 
-Claude Code is an AI coding assistant that uses Large Language Models (LLMs) to
-understand code and perform actions through tool calls. In this challenge,
-you'll build your own Claude Code from scratch by implementing an LLM-powered
-coding assistant.
+## Features
 
-Along the way you'll learn about HTTP RESTful APIs, OpenAI-compatible tool
-calling, agent loop, and how to integrate multiple tools into an AI assistant.
+- **Read files** - Read any file from the filesystem
+- **Write files** - Create or overwrite files
+- **Execute shell commands** - Run bash commands
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## Prerequisites
 
-# Passing the first stage
+- Rust 1.93+ (`rustup update` to get the latest)
+- An [OpenRouter](https://openrouter.ai/) API key
 
-The entry point for your `claude-code` implementation is in `src/main.rs`. Study
-and uncomment the relevant code, and submit to pass the first stage:
+## Setup
+
+1. Clone the repository:
+   ```sh
+   git clone <repo-url>
+   cd codecrafters-claude-code-rust
+   ```
+
+2. Set your OpenRouter API key:
+   ```sh
+   export OPENROUTER_API_KEY="your-api-key-here"
+   ```
+
+3. (Optional) Set a custom base URL:
+   ```sh
+   export OPENROUTER_BASE_URL="https://openrouter.ai/api/v1"
+   ```
+
+## Usage
+
+Build and run with a prompt:
 
 ```sh
-codecrafters submit
+./your_program.sh -p "Your prompt here"
 ```
 
-# Stage 2 & beyond
+Or build manually:
 
-Note: This section is for stages 2 and beyond.
+```sh
+cargo build --release
+./target/release/codecrafters-claude-code -p "List all files in the current directory"
+```
 
-1. Ensure you have `cargo (1.93)` installed locally.
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.rs`. This command compiles your Rust project, so it might be slow
-   the first time you run it. Subsequent runs will be fast.
-3. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+## Examples
+
+```sh
+# Read a file
+./your_program.sh -p "Read the contents of Cargo.toml"
+
+# Create a file
+./your_program.sh -p "Create a file called hello.txt with the content 'Hello, World!'"
+
+# Run a command
+./your_program.sh -p "What files are in the current directory?"
+```
+
+## How It Works
+
+The assistant uses an agent loop:
+1. Sends your prompt to the LLM (Claude Haiku via OpenRouter)
+2. If the LLM returns a tool call, executes it and sends the result back
+3. Repeats until the LLM returns a final text response
