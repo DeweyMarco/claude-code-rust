@@ -145,8 +145,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Unknown tool".to_string()
         };
 
-        println!("[{}]: {}", name, result);
-
         messages.push(json!({
             "role": "tool",
             "tool_call_id": id,
